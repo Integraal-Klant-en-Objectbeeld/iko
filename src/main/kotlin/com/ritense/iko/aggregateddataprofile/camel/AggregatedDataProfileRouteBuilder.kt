@@ -262,7 +262,8 @@ class AggregatedDataProfileRouteBuilder(
                 cacheProcessor.checkCache(exchange = it, cacheable = currentRelation.toCacheable())
             }
             .choice()
-            .`when` { ex -> !ex.getVariable("cacheHit_${currentRelation.id}", Boolean::class.java)!! } // cacheHit false
+            // cacheHit_<id> is only set when caching is enabled; treat a missing value as a cache miss.
+            .`when` { ex -> ex.getVariable("cacheHit_${currentRelation.id}", Boolean::class.java) != true }
             .to(IkoRouteHelper.connector())
             .process {
                 cacheProcessor.putCache(exchange = it, cacheable = currentRelation.toCacheable())
