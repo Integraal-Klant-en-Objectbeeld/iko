@@ -39,8 +39,8 @@ class EndpointAuthRouteBuilder(
             .routeId("endpoint-auth")
             .routeConfigurationId(GLOBAL_ERROR_HANDLER_CONFIGURATION)
             .process { ex ->
-                val connectorEndpointId = ex.getVariable(CONNECTOR_ENDPOINT_ID_VARIABLE, UUID::class.java)
-                val connectorInstanceId = ex.getVariable(CONNECTOR_INSTANCE_ID_VARIABLE, UUID::class.java)
+                val connectorEndpointId = ex.getVariable(CONNECTOR_ENDPOINT_ID_VARIABLE, UUID::class.java)!!
+                val connectorInstanceId = ex.getVariable(CONNECTOR_INSTANCE_ID_VARIABLE, UUID::class.java)!!
 
                 val connectorEndpointRoles =
                     connectorEndpointRoleRepository.findByConnectorEndpointAndConnectorInstance(
@@ -54,8 +54,7 @@ class EndpointAuthRouteBuilder(
                         throw ConnectorAccessDenied("No roles defined for this endpoint.")
                     }
 
-                    if (SecurityContextHolder.getContext().authentication != null &&
-                        SecurityContextHolder.getContext().authentication.authorities.any { x ->
+                    if (SecurityContextHolder.getContext().authentication?.authorities.orEmpty().any { x ->
                             it.contains(x.authority)
                         }
                     ) {

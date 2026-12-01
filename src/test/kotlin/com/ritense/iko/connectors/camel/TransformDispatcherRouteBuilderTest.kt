@@ -76,6 +76,6 @@ class TransformDispatcherRouteBuilderTest {
 
         assertThat(result.exception).isNull()
         val body = result.message.getBody(JsonNode::class.java)
-        assertThat(body.get("burgerservicenummer").asText()).isEqualTo("999993653")
+        assertThat(body!!.get("burgerservicenummer").asText()).isEqualTo("999993653")
     }
 }

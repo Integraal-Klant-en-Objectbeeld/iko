@@ -28,13 +28,11 @@
     />
 
     <appender name="IKODB" class="ch.qos.logback.classic.db.DBAppender">
-        <insertHeaders>true</insertHeaders>
-        <connectionSource class="ch.qos.logback.core.db.DataSourceConnectionSource">
-            <dataSource class="org.postgresql.ds.PGSimpleDataSource">
-                <url>${dsUrl}</url>
-                <user>${dsUser}</user>
-                <password>${dsPass}</password>
-            </dataSource>
+        <connectionSource class="ch.qos.logback.core.db.DriverManagerConnectionSource">
+            <driverClass>${dsDriver}</driverClass>
+            <url>${dsUrl}</url>
+            <user>${dsUser}</user>
+            <password>${dsPass}</password>
         </connectionSource>
         <filter class="com.ritense.iko.logging.LogDbReadyFilter">
             <jdbcUrl>${dsUrl}</jdbcUrl>
