@@ -27,7 +27,7 @@ class ConnectorLookupProcessor(
     private val connectorRepository: ConnectorRepository,
 ) : Processor {
     override fun process(exchange: Exchange) {
-        val connectorTag = exchange.getVariable(CONNECTOR_TAG_VARIABLE, String::class.java)
+        val connectorTag = exchange.getVariable(CONNECTOR_TAG_VARIABLE, String::class.java)!!
         val connector = requireNotNull(connectorRepository.findByTagAndIsActiveTrue(connectorTag)) {
             "Connector with tag [$connectorTag] not found"
         }

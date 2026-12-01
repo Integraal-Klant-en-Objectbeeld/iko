@@ -22,8 +22,9 @@ import org.apache.camel.Exchange
 object PairAggregator : AggregationStrategy {
     override fun aggregate(
         oldExchange: Exchange?,
-        newExchange: Exchange,
+        newExchange: Exchange?,
     ): Exchange {
+        checkNotNull(newExchange)
         // Detect error
         val exception = newExchange.getProperty(Exchange.EXCEPTION_CAUGHT)
         if (exception != null) {

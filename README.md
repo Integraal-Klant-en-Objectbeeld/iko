@@ -9,7 +9,7 @@ IKO is a Kotlin/Spring Boot Application that uses Apache Camel to integrate with
 ---
 
 ### Features
-- Spring Boot 3.5.x, Kotlin 2.2, JDK 21
+- Spring Boot 4.1.x (Spring Framework 7, Tomcat 11), Apache Camel 4.22.x LTS, Kotlin 2.2, JDK 21
 - OAuth2 (Keycloak) for admin login and JWT resource server
 - Redis caching for improved performance
 - Prometheus metrics endpoint for monitoring

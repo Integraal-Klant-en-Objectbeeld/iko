@@ -44,19 +44,6 @@ springBoot {
     buildInfo()
 }
 
-// Transient dependency of spring-boot-starter-web (embedded Tomcat).
-// Override addresses https://nvd.nist.gov/vuln/detail/CVE-2026-55276 and https://nvd.nist.gov/vuln/detail/CVE-2026-53434
-extra["tomcat.version"] = "10.1.56"
-
-dependencyManagement {
-    dependencies {
-        // Transient dependency of spring boot gradle plugin. Override addresses https://nvd.nist.gov/vuln/detail/CVE-2025-48924
-        dependency(libs.commons.lang3.get().toString())
-        // Transient dependency of spring-boot-starter-logging. Override addresses https://nvd.nist.gov/vuln/detail/CVE-2025-68161
-        dependency(libs.log4j.api.get().toString())
-    }
-}
-
 kotlin {
     jvmToolchain(21)
 }
@@ -77,10 +64,11 @@ dependencies {
     mockitoAgent(libs.mockito.core) { isTransitive = false }
 
     // Platforms
-    implementation(platform(libs.camel.spring.boot.dependencies))
+    implementation(platform(libs.camel.spring.boot.bom))
+    implementation(platform(libs.camel.bom))
 
     // Spring Boot Starters
-    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.thymeleaf)
     implementation(libs.thymeleaf.layout.dialect)
@@ -106,7 +94,7 @@ dependencies {
     // Database
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.postgresql)
-    implementation(libs.flyway.core)
+    implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.database.postgresql)
 
     // Redis Cache
@@ -115,8 +103,8 @@ dependencies {
 
     // Security
     implementation(libs.spring.boot.starter.security)
-    implementation(libs.spring.boot.starter.oauth2.resourceServer)
-    implementation(libs.spring.boot.starter.oauth2.client)
+    implementation(libs.spring.boot.starter.security.oauth2.resource.server)
+    implementation(libs.spring.boot.starter.security.oauth2.client)
     implementation(libs.jjwt.api)
     implementation(libs.jjwt.impl)
     implementation(libs.jjwt.jackson)
@@ -134,21 +122,24 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.kotlinx.coroutines.reactor)
     implementation(libs.jackson.module.kotlin)
+    implementation(libs.jackson3.module.kotlin)
 
     // Testing
-    testImplementation(libs.spring.boot.starter.test) {
+    testImplementation(libs.spring.boot.starter.webmvc.test) {
         exclude(group = libs.androidJson.get().group, module = libs.androidJson.get().name)
     }
-    testImplementation(libs.spring.security.test)
+    testImplementation(libs.spring.boot.starter.security.test) {
+        exclude(group = libs.androidJson.get().group, module = libs.androidJson.get().name)
+    }
     testImplementation(libs.reactor.test)
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.camel.test.spring.junit5)
-    testImplementation(libs.camel.test.junit5)
+    testImplementation(libs.camel.test.spring.junit6)
+    testImplementation(libs.camel.test.junit6)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
     testImplementation(libs.mockito.kotlin)
-    testImplementation(libs.mockwebserver)
+    testImplementation(libs.mockwebserver3)
     testImplementation(libs.archunit)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

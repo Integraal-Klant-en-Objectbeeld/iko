@@ -47,7 +47,7 @@ internal class LoggingEventService(
                 filter.to()?.let { add(byOlderThan(it)) }
                 filter.properties.filter { it.key.isNotBlank() }.forEach { add(byProperty(it.key, it.value)) }
             }
-        val spec = specs.reduceOrNull(Specification<LoggingEvent>::and)
+        val spec = specs.reduceOrNull(Specification<LoggingEvent>::and) ?: Specification.unrestricted()
         return repository.findAll(spec, pageable)
     }
 

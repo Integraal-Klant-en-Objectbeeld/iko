@@ -186,16 +186,16 @@ class AggregatedDataProfileRouteBuilder(
                 val endpointTransformContext =
                     exchange.getVariable(ENDPOINT_TRANSFORM_CONTEXT_VARIABLE, ObjectNode::class.java)
                 val body = exchange.message.getBody(JsonNode::class.java)
-                val updatedContext = endpointTransformContext.deepCopy().set<JsonNode>("source", body)
+                val updatedContext = endpointTransformContext!!.deepCopy().set<JsonNode>("source", body)
                 exchange.setVariable(ENDPOINT_TRANSFORM_CONTEXT_VARIABLE, updatedContext)
             }
             .setVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, sourceToEndpointTransformExpression)
             .setVariable("relationId", constant(currentRelation.id))
             .marshal().json()
             .choice()
-            .`when` { ex -> ex.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, JsonNode::class.java).isArray }
+            .`when` { ex -> ex.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, JsonNode::class.java)!!.isArray }
             .to("direct:relation:${currentRelation.id}:array")
-            .`when` { ex -> ex.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, JsonNode::class.java).isObject }
+            .`when` { ex -> ex.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, JsonNode::class.java)!!.isObject }
             .to("direct:relation:${currentRelation.id}:map")
             .otherwise()
             .throwException(
@@ -209,7 +209,7 @@ class AggregatedDataProfileRouteBuilder(
             .routeConfigurationId(GLOBAL_ERROR_HANDLER_CONFIGURATION)
             .routeDescription("Endpoint mapping (Map): [${currentRelation.propertyName}]")
             .process {
-                it.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, ObjectNode::class.java).forEachEntry { key, value ->
+                it.getVariable(ENDPOINT_TRANSFORM_RESULT_VARIABLE, ObjectNode::class.java)!!.forEachEntry { key, value ->
                     it.getIn().setHeader(key, value.asText())
                 }
             }
@@ -232,7 +232,7 @@ class AggregatedDataProfileRouteBuilder(
             )
             .parallelProcessing()
             .process { ex ->
-                ex.getIn().getBody(ObjectNode::class.java).forEachEntry { key, value ->
+                ex.getIn().getBody(ObjectNode::class.java)!!.forEachEntry { key, value ->
                     ex.getIn().setHeader(key, value.asText())
                 }
             }
@@ -262,7 +262,7 @@ class AggregatedDataProfileRouteBuilder(
                 cacheProcessor.checkCache(exchange = it, cacheable = currentRelation.toCacheable())
             }
             .choice()
-            .`when` { ex -> !ex.getVariable("cacheHit_${currentRelation.id}", Boolean::class.java) } // cacheHit false
+            .`when` { ex -> !ex.getVariable("cacheHit_${currentRelation.id}", Boolean::class.java)!! } // cacheHit false
             .to(IkoRouteHelper.connector())
             .process {
                 cacheProcessor.putCache(exchange = it, cacheable = currentRelation.toCacheable())

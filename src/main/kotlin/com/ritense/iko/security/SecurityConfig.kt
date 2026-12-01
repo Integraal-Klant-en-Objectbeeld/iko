@@ -128,7 +128,7 @@ class SecurityConfig {
                     user.userAuthoritiesMapper { authorities ->
                         authorities
                             .mapNotNull { (it as? OidcUserAuthority)?.idToken }
-                            .flatMap { oidcIdToken -> oidcIdToken.getClaimAsStringList(adminRolesClaim) }
+                            .flatMap { oidcIdToken -> oidcIdToken.getClaimAsStringList(adminRolesClaim).orEmpty() }
                             .map { SimpleGrantedAuthority(it) }
                     }
                 }

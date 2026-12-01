@@ -23,8 +23,9 @@ import org.apache.camel.Exchange
 object MapAggregator : AggregationStrategy {
     override fun aggregate(
         oldExchange: Exchange?,
-        newExchange: Exchange,
+        newExchange: Exchange?,
     ): Exchange {
+        checkNotNull(newExchange)
         // Detect error
         val exception = newExchange.getProperty(Exchange.EXCEPTION_CAUGHT)
         if (exception != null) {
@@ -38,7 +39,7 @@ object MapAggregator : AggregationStrategy {
             newExchange.getIn().body = mutableMapOf(key to value)
             newExchange
         } else {
-            val map = oldExchange.getIn().getBody(MutableMap::class.java) as MutableMap<String, Any>
+            val map = oldExchange.getIn().getBody(MutableMap::class.java) as MutableMap<String?, Any?>
             map[key] = value
             oldExchange
         }

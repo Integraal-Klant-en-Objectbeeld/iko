@@ -32,7 +32,7 @@ class AggregatedDataProfileSchemaProcessor(
         val profileName = exchange.`in`.getHeader(
             ADP_PROFILE_NAME_PARAM_HEADER,
             String::class.java,
-        )
+        )!!
         val adp = aggregatedDataProfileRepository.findByNameAndIsActiveTrue(profileName)
             ?: throw AggregatedDataProfileNotFound(profileName)
         exchange.setVariable(PROFILE_NAME, adp.name)
