@@ -39,8 +39,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Verifies that [MdcContextProcessor] bridges Camel exchange variables into SLF4J MDC
- * during an ADP route execution, so the DBAppender (insertHeaders=true) will persist them
- * as logging_event_property rows when IKO_LOGGING_DB_ENABLED=true.
+ * during an ADP route execution, so the DBAppender (which always stores MDC entries) will persist
+ * them as logging_event_property rows when IKO_LOGGING_DB_ENABLED=true.
  *
  * Uses a temporary in-memory Logback appender to capture MDC state without requiring
  * IKO_LOGGING_DB_ENABLED=true, making this test runnable in the standard CI environment.
