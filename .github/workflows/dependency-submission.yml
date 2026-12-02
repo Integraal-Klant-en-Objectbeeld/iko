@@ -1,0 +1,36 @@
+name: Dependency submission
+
+# Resolves the full Gradle dependency tree (transitives included) and uploads it to
+# GitHub's dependency graph via the Dependency Submission API.
+#
+# GitHub cannot parse build.gradle.kts or gradle/libs.versions.toml itself, so
+# without this the graph holds no backend artifacts and Dependabot alerts /
+# security updates can never fire for Spring, Camel, Jackson, etc. The weekly
+# OWASP dependency-check workflow stays as a second opinion against the NVD.
+
+on:
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: dependency-submission-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    dependency-submission:
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v6
+            -   name: Setup Java
+                uses: actions/setup-java@v5
+                with:
+                    distribution: 'temurin'
+                    java-version: 21
+            -   name: Generate and submit dependency graph
+                uses: gradle/actions/dependency-submission@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2

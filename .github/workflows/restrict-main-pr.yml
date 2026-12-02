@@ -7,6 +7,9 @@ on:
 
 jobs:
     check-source-branch:
+        # Dependabot version and security updates always target the default
+        # branch from dependabot/** branches, so exempt them from the rc/* rule.
+        if: github.actor != 'dependabot[bot]'
         runs-on: ubuntu-latest
         steps:
             - name: Check source branch is rc/**

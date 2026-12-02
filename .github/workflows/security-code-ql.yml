@@ -1,0 +1,85 @@
+name: CodeQL
+
+# Static application security testing (SAST) via GitHub CodeQL.
+#
+# Scans the Kotlin/Java backend, the admin-UI and Playwright JavaScript/TypeScript,
+# and the GitHub Actions workflows themselves. Findings land under
+# Security > Code scanning and trigger GitHub's code-scanning alert notifications.
+#
+# The Kotlin extractor has to observe a real compilation, so the java-kotlin job
+# runs a manual Gradle compile (no daemon, so the CodeQL tracer can hook the
+# compiler process). Vendored and generated paths are excluded via
+# .github/codeql/codeql-config.yml.
+
+on:
+    push:
+        branches:
+            - main
+            - 'rc/[0-9]+.[0-9]+.[0-9]+'
+    pull_request:
+        branches:
+            - main
+            - 'rc/[0-9]+.[0-9]+.[0-9]+'
+    schedule:
+        # Weekly, Monday 06:00 UTC, so newly published queries re-scan main.
+        -   cron: "0 6 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: codeql-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    analyze:
+        name: Analyze (${{ matrix.language }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        permissions:
+            contents: read
+            actions: read
+            security-events: write
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    -   language: java-kotlin
+                        build-mode: manual
+                    -   language: javascript-typescript
+                        build-mode: none
+                    -   language: actions
+                        build-mode: none
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v6
+
+            -   name: Setup Java
+                if: matrix.language == 'java-kotlin'
+                uses: actions/setup-java@v5
+                with:
+                    distribution: temurin
+                    java-version: 21
+
+            -   name: Set up gradle
+                if: matrix.language == 'java-kotlin'
+                uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2
+
+            -   name: Initialize CodeQL
+                uses: github/codeql-action/init@v4
+                with:
+                    languages: ${{ matrix.language }}
+                    build-mode: ${{ matrix.build-mode }}
+                    config-file: ./.github/codeql/codeql-config.yml
+
+            -   name: Compile (java-kotlin)
+                if: matrix.build-mode == 'manual'
+                run: ./gradlew compileKotlin compileJava --no-daemon -x spotlessCheck
+
+            -   name: Perform CodeQL analysis
+                uses: github/codeql-action/analyze@v4
+                with:
+                    category: "/language:${{ matrix.language }}"

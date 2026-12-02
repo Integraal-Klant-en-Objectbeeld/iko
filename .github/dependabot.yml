@@ -1,0 +1,41 @@
+version: 2
+updates:
+    # Backend — Gradle (build.gradle.kts + gradle/libs.versions.toml version catalog).
+    - package-ecosystem: "gradle"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10
+      groups:
+          backend-security:
+              applies-to: security-updates
+              patterns: ["*"]
+          backend-minor-patch:
+              applies-to: version-updates
+              update-types: ["minor", "patch"]
+              patterns: ["*"]
+
+    # Playwright e2e suite — npm.
+    - package-ecosystem: "npm"
+      directory: "/e2e"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10
+      groups:
+          e2e-security:
+              applies-to: security-updates
+              patterns: ["*"]
+          e2e-minor-patch:
+              applies-to: version-updates
+              update-types: ["minor", "patch"]
+              patterns: ["*"]
+
+    # CI workflow actions — low risk, so all updates (including majors) in one PR.
+    - package-ecosystem: "github-actions"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10
+      groups:
+          actions:
+              patterns: ["*"]
