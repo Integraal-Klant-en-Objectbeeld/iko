@@ -5,6 +5,9 @@ on:
         branches:
             - main
 
+# The job only inspects event context; it needs no GITHUB_TOKEN access.
+permissions: {}
+
 jobs:
     check-source-branch:
         # Dependabot version and security updates always target the default
