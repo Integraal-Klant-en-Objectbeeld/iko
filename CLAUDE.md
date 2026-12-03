@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 IKO (Integraal Klant & Objectbeeld) is a Kotlin/Spring Boot application that aggregates data from external systems via Apache Camel connectors. It provides an admin UI (Thymeleaf + HTMX + IBM Carbon Design System) and REST APIs secured with OAuth2/JWT (Keycloak).
 
-**Stack:** Kotlin 2.2, Spring Boot 4.1.x (Spring Framework 7, Spring Security 7, Hibernate 7, Tomcat 11), JDK 21, Apache Camel 4.22.x LTS, PostgreSQL, Redis, Flyway.
+**Stack:** Kotlin 2.4, Spring Boot 4.2.x (Spring Framework 7, Spring Security 7, Hibernate 7, Tomcat 11), JDK 21, Apache Camel 4.22.x LTS, PostgreSQL, Redis, Flyway.
 
 ## Build & Test Commands
 
@@ -70,7 +70,7 @@ Key headers and variables used throughout Camel routes:
 ### Security filter chains
 
 1. **API** (`/endpoints/**`, `/aggregated-data-profiles/**`): JWT bearer tokens. Authorities from `resource_access.iko.roles` claim. Spring Security 7 also adds a `FACTOR_BEARER` authority to every JWT-authenticated user; ignore `FACTOR_*` authorities when checking roles.
-2. **Admin UI** (`/admin/**`): OAuth2/OIDC via Keycloak. Requires at least one configured admin authority (`iko.security.admin.authorities`); roles are read from the OIDC ID token claim configured via `iko.security.admin.rolesClaim`. CSRF is enforced via `CookieCsrfTokenRepository` (non-HttpOnly `XSRF-TOKEN` cookie + `X-XSRF-TOKEN` header), with an `htmx:configRequest` listener in `layout-internal.html` attaching the header to every mutating request. The `_csrf` form parameter is also accepted (used by the logout form). Both `JSESSIONID` and `XSRF-TOKEN` are issued with `SameSite=Lax`; their `Secure` flag is driven by the `SERVER_SERVLET_SESSION_COOKIE_SECURE` env var (false for local HTTP, true for HTTPS deployments). `server.forward-headers-strategy: framework` lets Spring honour `X-Forwarded-Proto` from the ingress.
+2. **Admin UI** (`/admin/**`): OAuth2/OIDC via Keycloak. Requires at least one configured admin authority (`iko.security.admin.authorities`); roles are read from the OIDC ID token claim configured via `iko.security.admin.rolesClaim`. CSRF is enforced via `CookieCsrfTokenRepository` (non-HttpOnly `XSRF-TOKEN` cookie + `X-XSRF-TOKEN` header), with an `htmx:configRequest` listener in `layout-internal.html` attaching the header to every mutating request. The `_csrf` form parameter is also accepted (used by the logout form). Both `JSESSIONID` and `XSRF-TOKEN` are issued with `SameSite=Lax`; their `Secure` flag is driven by the `SERVER_SERVLET_SESSION_COOKIE_SECURE` env var (false for local HTTP, true for HTTPS deployments). `server.request.header.forwarded.strategy: framework` lets Spring honour `X-Forwarded-Proto` from the ingress.
 
 **Actuator** has no security chain. It runs on the separate management port (9090) with `management.endpoints.access.default: none`; only `health`, `info` and `prometheus` are exposed, read-only and reachable without authentication (other endpoints are not served). This is intentional: protection comes from keeping port 9090 internal (never exposed via ingress), not from Spring Security. `SecurityChainsIntegrationTest` records this behaviour.
 
@@ -106,7 +106,7 @@ Key headers and variables used throughout Camel routes:
 
 ## Key Dependencies
 
-- **Spring Boot 4.1.x:** `spring-boot-starter-webmvc`, `spring-boot-starter-validation`; `jackson-module-kotlin` for both Jackson 2 (`com.fasterxml`) and Jackson 3 (`tools.jackson`).
+- **Spring Boot 4.2.x:** `spring-boot-starter-webmvc`, `spring-boot-starter-validation`; `jackson-module-kotlin` for both Jackson 2 (`com.fasterxml`) and Jackson 3 (`tools.jackson`).
 - **Apache Camel 4.22.x LTS** (via `camel-spring-boot-bom`): `camel-spring-boot`, `camel-yaml-dsl`, `camel-http`, `camel-rest`, `camel-jq`, `camel-jackson`, `camel-xml-jaxb`.
 - **Security:** `spring-boot-starter-security-oauth2-client`, `spring-boot-starter-security-oauth2-resource-server`, `jjwt-api`/`jjwt-impl`/`jjwt-jackson`.
 - **Database:** `postgresql`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, `spring-boot-starter-data-jpa`.

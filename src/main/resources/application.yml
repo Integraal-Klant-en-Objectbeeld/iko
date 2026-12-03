@@ -1,5 +1,8 @@
 server:
-    forward-headers-strategy: framework
+    request:
+        header:
+            forwarded:
+                strategy: framework
     servlet:
         session:
             timeout: ${iko.security.admin.session.timeout:30m}

@@ -1,10 +1,10 @@
 [versions]
-kotlin = "2.4.0"
-springBoot = "4.1.3"
+kotlin = "2.4.21"
+springBoot = "4.2.0"
 springDependencyManagement = "1.1.7"
 dockerCompose = "0.17.21"
 dotenv = "4.0.0"
-mockito = "5.23.0"
+mockito = "5.24.0"
 mockitoKotlin = "6.3.0"
 camelSpringBoot = "4.22.3"
 thymeleafLayoutDialect = "4.0.1"
@@ -13,8 +13,7 @@ kotlinLogging = "8.0.4"
 mockwebserver = "5.4.0"
 sonarqube = "7.3.1.8318"
 spotless = "8.7.0"
-jacksonModuleKotlin = "2.21.4"
-logbackDb = "1.2.11.1"
+logbackDb = "1.5.32"
 archunit = "1.4.2"
 
 [libraries]
@@ -76,7 +75,7 @@ micrometer-registry-prometheus = { group = "io.micrometer", name = "micrometer-r
 kotlin-logging = { group = "io.github.oshai", name = "kotlin-logging-jvm", version.ref = "kotlinLogging" }
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect" }
 kotlinx-coroutines-reactor = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-reactor" }
-jackson-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin", version.ref = "jacksonModuleKotlin" }
+jackson-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin" }
 jackson3-module-kotlin = { group = "tools.jackson.module", name = "jackson-module-kotlin" }
 logback-classic-db = { group = "ch.qos.logback.db", name = "logback-classic-db", version.ref = "logbackDb" }
 logback-core-db = { group = "ch.qos.logback.db", name = "logback-core-db", version.ref = "logbackDb" }

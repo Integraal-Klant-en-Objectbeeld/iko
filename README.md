@@ -9,7 +9,7 @@ IKO is a Kotlin/Spring Boot Application that uses Apache Camel to integrate with
 ---
 
 ### Features
-- Spring Boot 4.1.x (Spring Framework 7, Tomcat 11), Apache Camel 4.22.x LTS, Kotlin 2.2, JDK 21
+- Spring Boot 4.2.x (Spring Framework 7, Tomcat 11), Apache Camel 4.22.x LTS, Kotlin 2.4, JDK 21
 - OAuth2 (Keycloak) for admin login and JWT resource server
 - Redis caching for improved performance
 - Prometheus metrics endpoint for monitoring
@@ -78,7 +78,7 @@ Notes:
           IKO_SECURITY_ADMIN_SESSION_WARNINGBEFORE=2m
           ```
         - For quick manual testing, use short values such as `45s` / `30s` (modal after 15s of inactivity).
-    - Session cookie security: `SERVER_SERVLET_SESSION_COOKIE_SECURE` controls the `Secure` flag on both the `JSESSIONID` and `XSRF-TOKEN` cookies. Leave `false` for local HTTP development (`http://localhost:8080`); set to `true` in any environment that serves the admin UI over HTTPS (production behind a TLS-terminating proxy). The cookies are always issued with `SameSite=Lax`; `server.forward-headers-strategy: framework` lets Spring honour `X-Forwarded-Proto` from the ingress.
+    - Session cookie security: `SERVER_SERVLET_SESSION_COOKIE_SECURE` controls the `Secure` flag on both the `JSESSIONID` and `XSRF-TOKEN` cookies. Leave `false` for local HTTP development (`http://localhost:8080`); set to `true` in any environment that serves the admin UI over HTTPS (production behind a TLS-terminating proxy). The cookies are always issued with `SameSite=Lax`; `server.request.header.forwarded.strategy: framework` lets Spring honour `X-Forwarded-Proto` from the ingress.
       ```
       SERVER_SERVLET_SESSION_COOKIE_SECURE=false
       ```

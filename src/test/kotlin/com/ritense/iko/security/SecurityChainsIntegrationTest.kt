@@ -27,7 +27,9 @@ import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalManagementPort
+import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.ApplicationContext
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
@@ -40,6 +42,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delet
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.request
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.web.filter.ForwardedHeaderFilter
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -79,6 +82,9 @@ internal class SecurityChainsIntegrationTest : BaseIntegrationTest() {
 
     @Autowired
     private lateinit var jwtDecoder: JwtDecoder
+
+    @Autowired
+    private lateinit var context: ApplicationContext
 
     @LocalManagementPort
     private var managementPort: Int = 0
@@ -157,6 +163,13 @@ internal class SecurityChainsIntegrationTest : BaseIntegrationTest() {
         val response = getFromManagementPort("/actuator/env")
 
         assertThat(response.statusCode()).isEqualTo(404)
+    }
+
+    @Test
+    fun `forwarded headers are handled by the framework filter`() {
+        val filters = context.getBeansOfType(FilterRegistrationBean::class.java).values.map { it.filter }
+
+        assertThat(filters).anyMatch { it is ForwardedHeaderFilter }
     }
 
     private fun getFromManagementPort(path: String): HttpResponse<String> = httpClient.send(
