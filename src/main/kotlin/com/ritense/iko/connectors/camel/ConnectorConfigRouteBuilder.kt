@@ -37,7 +37,7 @@ class ConnectorConfigRouteBuilder(
                             exchange.getVariable(
                                 CONNECTOR_INSTANCE_ID_VARIABLE,
                                 UUID::class.java,
-                            ),
+                            )!!,
                         )
                             ?: throw NoSuchElementException("Connector instance not found")
                         ).get()

@@ -39,10 +39,10 @@ class EndpointValidationRouteBuilder(
             .routeId("endpoint-validation")
             .routeConfigurationId(GLOBAL_ERROR_HANDLER_CONFIGURATION)
             .process { ex ->
-                val connectorId = ex.getVariable(CONNECTOR_ID_VARIABLE, UUID::class.java)
+                val connectorId = ex.getVariable(CONNECTOR_ID_VARIABLE, UUID::class.java)!!
                 val connectorTag = ex.getVariable(CONNECTOR_TAG_VARIABLE, String::class.java)
-                val connectorInstanceTag = ex.getVariable(CONNECTOR_INSTANCE_TAG_VARIABLE, String::class.java)
-                val operation = ex.getVariable(CONNECTOR_OPERATION_VARIABLE, String::class.java)
+                val connectorInstanceTag = ex.getVariable(CONNECTOR_INSTANCE_TAG_VARIABLE, String::class.java)!!
+                val operation = ex.getVariable(CONNECTOR_OPERATION_VARIABLE, String::class.java)!!
 
                 val connectorEndpoint =
                     connectorEndpointRepository.findByConnectorIdAndOperation(connectorId, operation)

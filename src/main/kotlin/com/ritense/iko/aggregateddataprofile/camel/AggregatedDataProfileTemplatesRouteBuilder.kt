@@ -59,7 +59,7 @@ class AggregatedDataProfileTemplatesRouteBuilder(
             .setVariable(IKO_CORRELATION_ID_VARIABLE, simple("\${exchangeId}"))
             .removeHeaders("adp_*")
             .process { exchange ->
-                val aggregatedDataProfileName = exchange.getVariable(PROFILE_NAME, String::class.java)
+                val aggregatedDataProfileName = exchange.getVariable(PROFILE_NAME, String::class.java)!!
                 val aggregatedDataProfileVersion = exchange.getVariable(PROFILE_VERSION, String::class.java)
                 val aggregatedDataProfile =
                     when (exchange.getProperty("testRun", Boolean::class.java)) {
@@ -67,7 +67,7 @@ class AggregatedDataProfileTemplatesRouteBuilder(
                             exchange.setVariable(IKO_TRACE_ID_VARIABLE, exchange.`in`.getHeader(IKO_TRACE_ID_VARIABLE))
 
                             aggregatedDataProfileRepository
-                                .findByNameAndVersion(aggregatedDataProfileName, aggregatedDataProfileVersion)
+                                .findByNameAndVersion(aggregatedDataProfileName, aggregatedDataProfileVersion!!)
                         }
 
                         else ->

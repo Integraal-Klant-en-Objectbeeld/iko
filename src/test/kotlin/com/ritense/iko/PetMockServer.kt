@@ -17,10 +17,10 @@
 package com.ritense.iko
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import okhttp3.mockwebserver.Dispatcher
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.RecordedRequest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 
 object PetMockServer {
     private val server = MockWebServer()
@@ -55,7 +55,7 @@ object PetMockServer {
     fun getPort(): Int = server.port
 
     fun shutdown() {
-        server.shutdown()
+        server.close()
     }
 
     val url: String
@@ -64,13 +64,13 @@ object PetMockServer {
     fun start(port: Int = 10000) {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val path = request.path ?: ""
+                val path = request.target
                 return when {
                     path.startsWith("/api/pets") -> {
                         when (request.method) {
                             "GET" -> {
                                 val ownerIds = extractOwnerIds(request)
-                                val petId = request.requestUrl?.queryParameter("id")?.toIntOrNull()
+                                val petId = request.url.queryParameter("id")?.toIntOrNull()
                                 val responsePets = pets
                                     .filter { pet -> petId == null || pet.id == petId }
                                     .filter { pet -> ownerIds.isEmpty() || pet.ownerId in ownerIds }
@@ -81,16 +81,17 @@ object PetMockServer {
                                 } else {
                                     pagedPets
                                 }
-                                MockResponse()
-                                    .setResponseCode(200)
+                                MockResponse.Builder()
+                                    .code(200)
                                     .setHeader("Content-Type", "application/json")
-                                    .setBody(objectMapper.writeValueAsString(body))
+                                    .body(objectMapper.writeValueAsString(body))
+                                    .build()
                             }
 
-                            "POST" -> MockResponse()
-                                .setResponseCode(201)
+                            "POST" -> MockResponse.Builder()
+                                .code(201)
                                 .setHeader("Content-Type", "application/json")
-                                .setBody(
+                                .body(
                                     objectMapper.writeValueAsString(
                                         Pet(
                                             id = 3,
@@ -99,11 +100,12 @@ object PetMockServer {
                                         ),
                                     ),
                                 )
+                                .build()
 
-                            "PUT" -> MockResponse()
-                                .setResponseCode(200)
+                            "PUT" -> MockResponse.Builder()
+                                .code(200)
                                 .setHeader("Content-Type", "application/json")
-                                .setBody(
+                                .body(
                                     objectMapper.writeValueAsString(
                                         Pet(
                                             id = 1,
@@ -112,43 +114,45 @@ object PetMockServer {
                                         ),
                                     ),
                                 )
+                                .build()
 
-                            "DELETE" -> MockResponse().setResponseCode(204)
+                            "DELETE" -> MockResponse(code = 204)
 
-                            else -> MockResponse().setResponseCode(405)
+                            else -> MockResponse(code = 405)
                         }
                     }
 
                     path.startsWith("/api/pet/fail") -> {
-                        MockResponse().setResponseCode(500).setBody("""{"error": "Internal Server Error"}""")
+                        MockResponse(code = 500, body = """{"error": "Internal Server Error"}""")
                     }
 
                     path.startsWith("/api/owners") -> {
                         when (request.method) {
                             "GET" -> {
-                                val ownerId = request.requestUrl?.queryParameter("id")?.toIntOrNull()
+                                val ownerId = request.url.queryParameter("id")?.toIntOrNull()
                                 val responseOwners = if (ownerId == null) {
                                     owners
                                 } else {
                                     owners.filter { it.id == ownerId }
                                 }
-                                MockResponse()
-                                    .setResponseCode(200)
+                                MockResponse.Builder()
+                                    .code(200)
                                     .setHeader("Content-Type", "application/json")
-                                    .setBody(objectMapper.writeValueAsString(responseOwners))
+                                    .body(objectMapper.writeValueAsString(responseOwners))
+                                    .build()
                             }
 
-                            else -> MockResponse().setResponseCode(405)
+                            else -> MockResponse(code = 405)
                         }
                     }
 
                     path.startsWith("/api/pet2") -> {
                         when (request.method) {
                             "GET" -> {
-                                MockResponse()
-                                    .setResponseCode(200)
+                                MockResponse.Builder()
+                                    .code(200)
                                     .setHeader("Content-Type", "application/json")
-                                    .setBody(
+                                    .body(
                                         objectMapper.writeValueAsString(
                                             Pet(
                                                 id = 1,
@@ -157,13 +161,14 @@ object PetMockServer {
                                             ),
                                         ),
                                     )
+                                    .build()
                             }
 
-                            else -> MockResponse().setResponseCode(404)
+                            else -> MockResponse(code = 404)
                         }
                     }
 
-                    else -> MockResponse().setResponseCode(404)
+                    else -> MockResponse(code = 404)
                 }
             }
         }
@@ -171,7 +176,7 @@ object PetMockServer {
     }
 
     private fun extractOwnerIds(request: RecordedRequest): Set<Int> {
-        val values = request.requestUrl?.queryParameterValues("ownerId").orEmpty()
+        val values = request.url.queryParameterValues("ownerId").orEmpty()
         val directIds = values
             .flatMap { it?.split(",") ?: emptyList() }
             .mapNotNull { it.trim().toIntOrNull() }
@@ -179,7 +184,7 @@ object PetMockServer {
         if (directIds.isNotEmpty()) {
             return directIds
         }
-        val ownerNames = request.requestUrl?.queryParameterValues("owners").orEmpty()
+        val ownerNames = request.url.queryParameterValues("owners").orEmpty()
         return ownerNames
             .flatMap { it?.split(",") ?: emptyList() }
             .mapNotNull { ownerIdsByName[it.trim()] }
@@ -189,10 +194,10 @@ object PetMockServer {
     private fun ownerIdByName(name: String): Int = ownerIdsByName[name] ?: 0
 
     private fun applyPagination(request: RecordedRequest, responsePets: List<Pet>): List<Pet> {
-        val page = request.requestUrl?.queryParameter("page")?.toIntOrNull()
-            ?: request.requestUrl?.queryParameter("pageNumber")?.toIntOrNull()
-        val size = request.requestUrl?.queryParameter("size")?.toIntOrNull()
-            ?: request.requestUrl?.queryParameter("pageSize")?.toIntOrNull()
+        val page = request.url.queryParameter("page")?.toIntOrNull()
+            ?: request.url.queryParameter("pageNumber")?.toIntOrNull()
+        val size = request.url.queryParameter("size")?.toIntOrNull()
+            ?: request.url.queryParameter("pageSize")?.toIntOrNull()
         if (page == null || size == null || page < 0 || size <= 0) {
             return responsePets
         }
@@ -205,7 +210,7 @@ object PetMockServer {
     }
 
     private fun applyOrdering(request: RecordedRequest, responsePets: List<Pet>): List<Pet> {
-        val ordering = request.requestUrl?.queryParameter("ordering")?.trim().orEmpty()
+        val ordering = request.url.queryParameter("ordering")?.trim().orEmpty()
         if (ordering.isEmpty()) {
             return responsePets
         }

@@ -1,0 +1,7 @@
+# Dependabot requests reviews from code owners of the files it changes.
+/build.gradle.kts                          @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense
+/gradle/libs.versions.toml                 @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense
+/gradle/wrapper/gradle-wrapper.properties  @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense
+/e2e/package.json                          @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense
+/e2e/package-lock.json                     @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense
+/.github/workflows/                        @Tom-Ritense @maarten-ritense @anna-ritense @dillonrochford-ritense

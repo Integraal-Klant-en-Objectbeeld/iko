@@ -1,0 +1,16 @@
+name: IKO CodeQL config
+
+# security-extended adds lower-precision security queries on top of the default
+# suite. Noise is manageable for a codebase this size, and it catches more of the
+# injection / crypto / auth classes that matter for an OAuth2/JWT-fronted app.
+queries:
+    -   uses: security-extended
+
+paths-ignore:
+    # Vendored third-party editor bundle; not our code and very large.
+    - src/main/resources/static/js/ace
+    # Build output and dependency trees.
+    - build
+    - e2e/node_modules
+    - e2e/playwright-report
+    - e2e/test-results

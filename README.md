@@ -2,14 +2,14 @@
 
 ### Integraal Klant & Objectbeeld (IKO)
 
-![Version: 1.5.2](https://img.shields.io/badge/Version-1.5.2-informational?style=flat-square)  
+![Version: 1.6.0](https://img.shields.io/badge/Version-1.6.0-informational?style=flat-square)  
 
 IKO is a Kotlin/Spring Boot Application that uses Apache Camel to integrate with external systems via connectors. It ships with an admin UI and a Docker-based local environment.
 
 ---
 
 ### Features
-- Spring Boot 3.5.x, Kotlin 2.2, JDK 21
+- Spring Boot 4.1.x (Spring Framework 7, Tomcat 11), Apache Camel 4.22.x LTS, Kotlin 2.2, JDK 21
 - OAuth2 (Keycloak) for admin login and JWT resource server
 - Redis caching for improved performance
 - Prometheus metrics endpoint for monitoring

@@ -16,7 +16,7 @@ username={{user}}&password={{password}}
 
 
 ### Search
-GET http://localhost:8080/endpoints/demo/demo-instance/getMockData
+GET http://localhost:8080/endpoints/demo/demo/getMockData
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

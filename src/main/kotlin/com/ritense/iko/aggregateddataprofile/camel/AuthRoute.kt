@@ -34,8 +34,7 @@ class AuthRoute : RouteBuilder() {
                         return@process
                     }
 
-                    if (SecurityContextHolder.getContext().authentication != null &&
-                        SecurityContextHolder.getContext().authentication.authorities.any { x ->
+                    if (SecurityContextHolder.getContext().authentication?.authorities.orEmpty().any { x ->
                             it.contains(x.authority)
                         }
                     ) {

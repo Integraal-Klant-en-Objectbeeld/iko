@@ -18,8 +18,8 @@ package com.ritense.iko.camel
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import com.ritense.iko.camel.IkoConstants.Headers.IKO_TRACE_SPAN_HEADER
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
 import org.apache.camel.Exchange
 import org.apache.camel.builder.RouteBuilder
 import org.apache.camel.component.http.HttpComponent
@@ -67,7 +67,7 @@ class OutgoingHttpTraceBodyIntegrityTest {
     @AfterEach
     fun tearDown() {
         camelContext.stop()
-        server.shutdown()
+        server.close()
     }
 
     @Test
@@ -75,8 +75,8 @@ class OutgoingHttpTraceBodyIntegrityTest {
         send("direct:http", jsonBody(), traced = true)
 
         val received = server.takeRequest(5, TimeUnit.SECONDS)!!
-        assertThat(received.body.readUtf8()).isEqualTo(JSON)
-        assertThat(received.getHeader(IKO_TRACE_SPAN_HEADER)).isNull()
+        assertThat(received.body?.utf8()).isEqualTo(JSON)
+        assertThat(received.headers[IKO_TRACE_SPAN_HEADER]).isNull()
         assertThat(registry.drain(TRACE_ID).single().body).isNull()
     }
 
@@ -85,9 +85,9 @@ class OutgoingHttpTraceBodyIntegrityTest {
         send("direct:rest-openapi", jsonBody(), traced = true)
 
         val received = server.takeRequest(5, TimeUnit.SECONDS)!!
-        assertThat(received.path).isEqualTo("/haalcentraal/api/brp/personen")
-        assertThat(received.body.readUtf8()).isEqualTo(JSON)
-        assertThat(received.getHeader(IKO_TRACE_SPAN_HEADER)).isNull()
+        assertThat(received.target).isEqualTo("/haalcentraal/api/brp/personen")
+        assertThat(received.body?.utf8()).isEqualTo(JSON)
+        assertThat(received.headers[IKO_TRACE_SPAN_HEADER]).isNull()
     }
 
     @Test
@@ -95,7 +95,7 @@ class OutgoingHttpTraceBodyIntegrityTest {
         send("direct:http", JSON, traced = true)
 
         val received = server.takeRequest(5, TimeUnit.SECONDS)!!
-        assertThat(received.body.readUtf8()).isEqualTo(JSON)
+        assertThat(received.body?.utf8()).isEqualTo(JSON)
         assertThat(registry.drain(TRACE_ID).single().body).isEqualTo(JSON)
     }
 
@@ -104,12 +104,18 @@ class OutgoingHttpTraceBodyIntegrityTest {
         send("direct:http", jsonBody(), traced = false)
 
         val received = server.takeRequest(5, TimeUnit.SECONDS)!!
-        assertThat(received.body.readUtf8()).isEqualTo(JSON)
+        assertThat(received.body?.utf8()).isEqualTo(JSON)
         assertThat(registry.drain(TRACE_ID)).isEmpty()
     }
 
     private fun send(endpoint: String, body: Any, traced: Boolean) {
-        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody("{}"))
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .setHeader("Content-Type", "application/json")
+                .body("{}")
+                .build(),
+        )
         camelContext.createProducerTemplate().send(endpoint) { exchange ->
             exchange.message.body = body
             if (traced) {
