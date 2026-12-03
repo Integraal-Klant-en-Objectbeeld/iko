@@ -31,7 +31,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.data.redis.core.StringRedisTemplate
-import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -68,7 +67,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     private lateinit var outgoingHttpTraceRegistry: OutgoingHttpTraceRegistry
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When a valid ADP is requested via REST then it should route to the dynamic route`() {
         // Act & Assert
         val mvcResult = mockMvc.perform(get("/aggregated-data-profiles/pets?id=externalId"))
@@ -97,7 +95,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `A client-supplied trace span header does not trigger the outgoing HTTP capture`() {
         val mvcResult = mockMvc.perform(
             get("/aggregated-data-profiles/pets?id=externalId").header(IKO_TRACE_SPAN_HEADER, "client-trace|client-span"),
@@ -112,7 +109,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When one relation fails then the API should return 500 Internal Server Error`() {
         // Act & Assert
         val mvcResult = mockMvc.perform(get("/aggregated-data-profiles/test-failing-relation?id=externalId"))
@@ -126,7 +122,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `Should return 500 when a transform returns an unsupported data type`() {
         val mvcResult = mockMvc.perform(
             get("/aggregated-data-profiles/endpoint-transform-result-array?id=externalId"),
@@ -145,7 +140,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When a non-existing ADP is requested via REST then it should return an error`() {
         // Act & Assert
         val result = mockMvc.perform(get("/aggregated-data-profiles/non-existing"))
@@ -159,7 +153,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When adp is marked as cached then it exists in Redis`() {
         val profileName = "test-cached"
         cacheService.evictByPrefix(profileName)
@@ -185,7 +178,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `Two different residents produce two distinct Redis cache keys`() {
         val profileName = "resident-key-collision"
         val profile = aggregatedDataProfileRepository.findByName(profileName)
@@ -220,7 +212,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `Concurrent relation requests with distinct residents never mutate the shared context and resolve their own data`() {
         // The relation branch reads the per-request endpointTransformContext variable and injects the
         // parent body under `.source`. Under Camel's shallow-copy multicast/split semantics that ObjectNode
@@ -301,19 +292,6 @@ internal class AggregatedDataProfileRestIntegrationTest : BaseIntegrationTest() 
         val responseBody: String?,
         val expectedOwner: String,
     )
-
-    @Test
-    @WithMockUser(roles = ["UNKNOWN"])
-    fun `Get adp pets returns 4XX when authenticated user lacks ROLE_ADMIN`() {
-        // Act & Assert
-        val mvcResult = mockMvc.perform(get("/aggregated-data-profiles/pets?id=externalId"))
-            .andExpect(request().asyncStarted()) // Verify it started async if applicable
-            .andReturn()
-
-        mockMvc.perform(asyncDispatch(mvcResult))
-            .andDo(print()) // logs final response
-            .andExpect(status().isUnauthorized)
-    }
 
     private fun encodeContainerParam(containerParam: ContainerParam): String {
         val json = objectMapper.writeValueAsString(containerParam)

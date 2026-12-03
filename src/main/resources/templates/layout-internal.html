@@ -93,10 +93,6 @@
         <script th:attr="nonce=${cspNonce}" src="/assets/js/main.js"></script>
         <script
             th:attr="nonce=${cspNonce}"
-            src="/assets/js/session-timeout.js"
-        ></script>
-        <script
-            th:attr="nonce=${cspNonce}"
             src="/assets/js/admin-ui.js"
             defer
         ></script>
@@ -230,13 +226,6 @@
                                             target="_blank"
                                         >
                                             Help
-                                        </cds-link>
-                                    </cds-structured-list-cell>
-                                </cds-structured-list-row>
-                                <cds-structured-list-row>
-                                    <cds-structured-list-cell>
-                                        <cds-link href="#" id="logout-link">
-                                            Afmelden
                                         </cds-link>
                                     </cds-structured-list-cell>
                                 </cds-structured-list-row>
@@ -403,41 +392,6 @@
             data-carbon-theme="g10"
         ></div>
 
-        <!-- Session timeout modal (rendered hidden; shown by session-timeout.js) -->
-        <cds-modal
-            id="session-timeout-modal"
-            class="cds-theme-zone-g10"
-            data-carbon-theme="g10"
-            prevent-close-on-click-outside="true"
-            th:data-timeout-seconds="${sessionTimeoutSeconds}"
-            th:data-warning-seconds="${sessionWarningSeconds}"
-        >
-            <cds-modal-header>
-                <cds-modal-heading>
-                    Uw sessie verloopt binnenkort
-                </cds-modal-heading>
-            </cds-modal-header>
-            <cds-modal-body>
-                U wordt over
-                <span id="session-timeout-countdown">0</span>
-                seconden automatisch afgemeld wegens inactiviteit. Wilt u
-                ingelogd blijven?
-            </cds-modal-body>
-            <cds-modal-footer>
-                <cds-modal-footer-button
-                    id="session-timeout-logout"
-                    kind="secondary"
-                >
-                    Afmelden
-                </cds-modal-footer-button>
-                <cds-modal-footer-button
-                    id="session-timeout-continue"
-                    kind="primary"
-                >
-                    Doorgaan
-                </cds-modal-footer-button>
-            </cds-modal-footer>
-        </cds-modal>
         <!-- Inline script body moved to /assets/js/admin-ui.js -->
     </body>
 </html>

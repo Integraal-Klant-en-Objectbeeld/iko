@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
-import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -74,7 +73,6 @@ internal class MdcBridgeIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `ADP route sets correlationId MDC key during exchange so log events carry it as a property`() {
         val mvcResult =
             mockMvc
@@ -108,7 +106,6 @@ internal class MdcBridgeIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `MDC does not contain correlationId after ADP exchange completes (no thread-pool leakage)`() {
         // Capture the MDC state of any log events emitted AFTER the exchange completes.
         // We do this by recording what the MDC looks like from the test thread,

@@ -115,11 +115,6 @@ dependencies {
 
     // Security
     implementation(libs.spring.boot.starter.security)
-    implementation(libs.spring.boot.starter.oauth2.resourceServer)
-    implementation(libs.spring.boot.starter.oauth2.client)
-    implementation(libs.jjwt.api)
-    implementation(libs.jjwt.impl)
-    implementation(libs.jjwt.jackson)
 
     // Actuator & Metrics
     implementation(libs.spring.boot.starter.actuator)

@@ -23,8 +23,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.http.MediaType
-import org.springframework.security.test.context.support.WithMockUser
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
@@ -40,13 +38,11 @@ internal class TestControllerTraceIntegrationTest : BaseIntegrationTest() {
     private lateinit var aggregatedDataProfileRepository: AggregatedDataProfileRepository
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `debug embeds a trace graph with a connector node, operation label and paired http status`() {
         val version = aggregatedDataProfileRepository.findByName("pets")!!.version.value
 
         mockMvc.perform(
             post("/admin/aggregated-data-profiles/debug")
-                .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .param("name", "pets")
                 .param("version", version)
@@ -75,13 +71,11 @@ internal class TestControllerTraceIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `debug of a failing relation embeds a FAILED node with an exception`() {
         val version = aggregatedDataProfileRepository.findByName("test-failing-relation")!!.version.value
 
         mockMvc.perform(
             post("/admin/aggregated-data-profiles/debug")
-                .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .param("name", "test-failing-relation")
                 .param("version", version)

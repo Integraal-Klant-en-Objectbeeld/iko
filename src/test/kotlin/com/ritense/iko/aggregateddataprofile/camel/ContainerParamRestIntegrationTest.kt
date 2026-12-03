@@ -25,7 +25,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
-import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -45,7 +44,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     private lateinit var objectMapper: ObjectMapper
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with a single containerParam then it is handled`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerParam = ContainerParam(
@@ -82,7 +80,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with multiple containerParams then they are handled`() {
         // Act & Assert
         val containerParam = ContainerParam(
@@ -115,7 +112,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with pageable containerParams then they are handled`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerParam = ContainerParam(
@@ -148,7 +144,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with unpaged sorting then it returns sorted pets`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerParam = ContainerParam(
@@ -185,7 +180,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with pageable sorting then it returns the selected page`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerParam = ContainerParam(
@@ -215,7 +209,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When an ADP is requested with a later page then it returns the correct slice`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerParam = ContainerParam(
@@ -246,7 +239,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When the ADP is queried with ownerId filter then it returns matching pets`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val containerSortParams = encodeContainerParam(
@@ -283,7 +275,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When containerParam is invalid base64 then it returns bad request`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val invalidContainerParam = "not-base64"
@@ -301,7 +292,6 @@ internal class ContainerParamRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `When containerParam has malformed json then it returns bad request`() {
         val uriTemplate = "/aggregated-data-profiles/pets"
         val malformedJsonParam = encodeContainerParamRaw("""{"containerId":"pets","filters":{"ownerId":"5"}""")

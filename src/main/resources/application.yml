@@ -2,7 +2,7 @@ server:
     forward-headers-strategy: framework
     servlet:
         session:
-            timeout: ${iko.security.admin.session.timeout:30m}
+            timeout: 30m
             cookie:
                 http-only: true
                 same-site: lax
@@ -77,26 +77,6 @@ spring:
                     provider_disables_autocommit: true
         hibernate:
             ddl-auto: none
-    security:
-        oauth2:
-            client:
-                registration:
-                    keycloak:
-                        provider: keycloak
-                        authorization-grant-type: authorization_code
-                        scope: openid
-                        client-id: # ENV
-                        client-secret: # ENV
-                provider:
-                    keycloak:
-                        issuer-uri: # ENV
-            resourceserver:
-                jwt:
-                    issuer-uri: # ENV
-                    audiences: iko
-                    authority-prefix:
-                    authorities-claim-name: "[resource_access][iko][roles]"
-
 management:
     server:
         port: 9090
@@ -142,13 +122,6 @@ iko:
         deletionCron: ${IKO_LOGGING_DELETIONCRON:0 0 4 * * ?}
         db:
             enabled: ${IKO_LOGGING_DB_ENABLED:false}
-    security:
-        admin:
-            rolesClaim: "roles"
-            authorities: "ROLE_ADMIN"
-            session:
-                timeout: 30m
-                warning-before: 2m
     crypto:
         key: # ENV var
     debug:

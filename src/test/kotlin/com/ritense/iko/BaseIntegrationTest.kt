@@ -22,12 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 
-@SpringBootTest(
-    classes = [
-        TestIkoApplication::class,
-        IkoTestConfiguration::class,
-    ],
-)
+@SpringBootTest(classes = [TestIkoApplication::class])
 @CamelSpringBootTest
 @ActiveProfiles("test") // Will merge test yml with main yml
 @Tag("integration")

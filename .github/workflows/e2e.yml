@@ -1,6 +1,6 @@
 name: End-to-end (Playwright)
 
-# Boots the full e2e stack (built app image + Postgres + Redis + live Keycloak)
+# Boots the full e2e stack (built app image + Postgres + Redis)
 # via docker-compose-e2e.yaml, gates on the actuator readiness probe, runs the
 # Playwright suite against the running app, tears the stack down and archives the
 # Playwright HTML report as a build artifact.
@@ -33,16 +33,6 @@ jobs:
                     node-version: 24
                     cache: npm
                     cache-dependency-path: e2e/package-lock.json
-
-            # Keycloak runs with a fixed `--hostname keycloak`, so every issuer /
-            # authorization / logout URL it emits uses `http://keycloak:8082`. The
-            # browser-driven OAuth2 auth-code flow is redirected to that host and must
-            # resolve it, otherwise Chromium fails with net::ERR_NAME_NOT_RESOLVED.
-            # In-network (app -> Keycloak) and the password-grant API specs resolve it
-            # via Docker DNS, but the host running Playwright does not. Map it to the
-            # published loopback port, mirroring the documented local setup.
-            -   name: Map Keycloak hostname to loopback
-                run: echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
 
             -   name: Bring up e2e stack
                 run: docker compose -f docker-compose-e2e.yaml up -d --build

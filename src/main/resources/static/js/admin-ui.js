@@ -19,65 +19,12 @@ htmx.config.allowEval = false;
 htmx.config.allowNestedOobSwaps = false;
 
 // ---------------------------------------------------------------------------
-// Utility helpers
-// ---------------------------------------------------------------------------
-function getCookieValue(name) {
-    const match = document.cookie.match(
-        new RegExp(
-            "(?:^|; )" + name.replace(/[.$?*|{}()[\]\\/+^]/g, "\\$&") + "=([^;]*)"
-        )
-    );
-    return match ? decodeURIComponent(match[1]) : null;
-}
-
-// ---------------------------------------------------------------------------
-// CSRF — attach X-XSRF-TOKEN to every mutating HTMX request
-// ---------------------------------------------------------------------------
-document.body.addEventListener("htmx:configRequest", function (event) {
-    const method = (event.detail.verb || "get").toLowerCase();
-    if (method === "get" || method === "head" || method === "options") {
-        return;
-    }
-    const token = getCookieValue("XSRF-TOKEN");
-    if (token) {
-        event.detail.headers["X-XSRF-TOKEN"] = token;
-    }
-});
-
-// ---------------------------------------------------------------------------
 // Close-modal helper (dispatched by server OOB responses)
 // ---------------------------------------------------------------------------
 document.body.addEventListener("close-modal", function () {
     document
         .querySelector("#modal-container #active-modal")
         ?.removeAttribute("open");
-});
-
-// ---------------------------------------------------------------------------
-// Logout — exposed as window.ikoLogout (also used by session-timeout.js) and
-// triggered by id="logout-link"
-// ---------------------------------------------------------------------------
-window.ikoLogout = function () {
-    const form = document.createElement("form");
-    form.method = "POST";
-    form.action = "/logout";
-    const token = getCookieValue("XSRF-TOKEN");
-    if (token) {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "_csrf";
-        input.value = token;
-        form.appendChild(input);
-    }
-    document.body.appendChild(form);
-    form.submit();
-};
-
-document.body.addEventListener("click", function (event) {
-    const link = event.target.closest("#logout-link");
-    if (!link) return;
-    event.preventDefault();
-    window.ikoLogout();
 });
 
 // ---------------------------------------------------------------------------

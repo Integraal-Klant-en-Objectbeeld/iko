@@ -21,7 +21,6 @@ import com.ritense.iko.aggregateddataprofile.repository.AggregatedDataProfileRep
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
-import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -39,7 +38,6 @@ internal class EndpointsRestIntegrationTest : BaseIntegrationTest() {
     private lateinit var mockMvc: MockMvc
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `Get Endpoint pets returns 4XX when authenticated user lacks ROLE_ADMIN`() {
         // Act & Assert
         val mvcResult = mockMvc.perform(get("/endpoints/pet/test-instance-tag/GetPets"))
@@ -52,7 +50,6 @@ internal class EndpointsRestIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(roles = ["ADMIN"])
     fun `Get Endpoint pets2 returns 200 when authenticated user`() {
         // Act & Assert
         val mvcResult = mockMvc.perform(get("/endpoints/pet/test-instance-tag/GetPet2"))

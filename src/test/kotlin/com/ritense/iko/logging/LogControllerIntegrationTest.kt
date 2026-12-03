@@ -29,8 +29,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
-import org.springframework.security.test.context.support.WithMockUser
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
@@ -101,7 +99,6 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET filter with message param returns matching rows`() {
         insertEvent(9001L, "Hello World from test", "INFO")
         insertEvent(9002L, "Other message entirely", "DEBUG")
@@ -110,14 +107,12 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
             .perform(
                 get("/admin/logs/filter")
                     .param("message", "Hello World")
-                    .header("Hx-Request", "true")
-                    .with(csrf()),
+                    .header("Hx-Request", "true"),
             ).andExpect(status().isOk)
             .andExpect(content().string(containsString("Hello World from test")))
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET filter with level WARN returns WARN and ERROR rows only`() {
         insertEvent(9003L, "Info event", "INFO")
         insertEvent(9004L, "Warn event", "WARN")
@@ -128,8 +123,7 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
                 .perform(
                     get("/admin/logs/filter")
                         .param("level", "WARN")
-                        .header("Hx-Request", "true")
-                        .with(csrf()),
+                        .header("Hx-Request", "true"),
                 ).andExpect(status().isOk)
                 .andReturn()
 
@@ -140,7 +134,6 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET filter with property key-value returns matching rows`() {
         insertEvent(9006L, "Correlated event", "INFO")
         insertProperty(9006L, "correlationId", "abc-123")
@@ -151,14 +144,12 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
                 get("/admin/logs/filter")
                     .param("properties[0].key", "correlationId")
                     .param("properties[0].value", "abc-123")
-                    .header("Hx-Request", "true")
-                    .with(csrf()),
+                    .header("Hx-Request", "true"),
             ).andExpect(status().isOk)
             .andExpect(content().string(containsString("Correlated event")))
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET detail endpoint returns modal fragment with stacktrace`() {
         insertEvent(9008L, "Event with stacktrace", "ERROR")
         insertException(9008L, 0, "com.example.SomeException: something went wrong")
@@ -167,32 +158,27 @@ internal class LogControllerIntegrationTest : BaseIntegrationTest() {
         mockMvc
             .perform(
                 get("/admin/logs/9008")
-                    .header("Hx-Request", "true")
-                    .with(csrf()),
+                    .header("Hx-Request", "true"),
             ).andExpect(status().isOk)
             .andExpect(content().string(containsString("Event with stacktrace")))
             .andExpect(content().string(containsString("com.example.SomeException")))
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET logs list fragment returns 200`() {
         mockMvc
             .perform(
                 get("/admin/logs")
-                    .header("Hx-Request", "true")
-                    .with(csrf()),
+                    .header("Hx-Request", "true"),
             ).andExpect(status().isOk)
     }
 
     @Test
-    @WithMockUser(authorities = ["ROLE_ADMIN"])
     fun `GET logs shows disabled banner when logging db disabled`() {
         mockMvc
             .perform(
                 get("/admin/logs")
-                    .header("Hx-Request", "true")
-                    .with(csrf()),
+                    .header("Hx-Request", "true"),
             ).andExpect(status().isOk)
             .andExpect(content().string(containsString("Logging disabled")))
             .andExpect(content().string(containsString("No new recordings are captured.")))

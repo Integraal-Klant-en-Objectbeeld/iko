@@ -5,9 +5,6 @@ import { AdpFormPage, AdpEditForm } from "../../pages/AdpFormPage";
 /**
  * Aggregated Data Profiles Admin UI coverage: add / edit / search / paginate.
  *
- * Runs in the `chromium` project, which loads the saved `storageState`, so every
- * test starts already authenticated as `admin`.
- *
  * Baseline `e2e-adp-*` profiles are provided by the mounted Flyway seed
  * (e2e/seed/V9999.01.01.1__e2e_baseline.sql) so search/pagination assertions hold
  * regardless of test order or which create specs ran first. They reference the

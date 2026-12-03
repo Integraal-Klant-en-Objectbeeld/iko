@@ -14,12 +14,6 @@ spring:
         url: jdbc:postgresql://localhost:15432/iko-db
         username: iko-admin
         password: secret
-    security:
-        oauth2:
-            resourceserver:
-                jwt:
-                    authority-prefix: mock
-                    authorities-claim-name: "[mock]"
 
 iko:
     crypto:

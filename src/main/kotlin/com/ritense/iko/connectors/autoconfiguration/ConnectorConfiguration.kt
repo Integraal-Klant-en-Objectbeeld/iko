@@ -63,15 +63,7 @@ class ConnectorConfiguration(
     fun endpointRestRoutesBuilder(connectorLookupProcessor: ConnectorLookupProcessor) = EndpointRestRoutesBuilder(connectorLookupProcessor)
 
     @Bean
-    fun endpointAuthRouteBuilder(
-        connectorEndpointRepository: ConnectorEndpointRepository,
-        connectorInstanceRepository: ConnectorInstanceRepository,
-        connectorEndpointRoleRepository: ConnectorEndpointRoleRepository,
-    ) = EndpointAuthRouteBuilder(
-        connectorEndpointRepository,
-        connectorInstanceRepository,
-        connectorEndpointRoleRepository,
-    )
+    fun endpointAuthRouteBuilder() = EndpointAuthRouteBuilder()
 
     @Bean
     fun endpointValidationRouteBuilder(
