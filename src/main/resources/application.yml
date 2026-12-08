@@ -35,7 +35,6 @@ spring:
     datasource:
         type: com.zaxxer.hikari.HikariDataSource
         driver-class-name: org.postgresql.Driver
-        password: #external
         hikari:
             auto-commit: false
             data-source-properties:
