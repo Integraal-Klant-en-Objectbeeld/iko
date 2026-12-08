@@ -17,6 +17,20 @@ import io.spring.gradle.dependencymanagement.org.codehaus.plexus.interpolation.o
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.springframework.boot.gradle.tasks.run.BootRun
 
+// Build-classpath only (never in the bootJar): raise transitive plugin dependencies past
+// known CVEs reported by Dependabot. Drop these once the plugins ship patched versions.
+buildscript {
+    dependencies {
+        constraints {
+            // com.avast.gradle.docker-compose 0.17.21 pulls jackson-databind 2.21.0
+            classpath("com.fasterxml.jackson.core:jackson-databind:2.21.8")
+            classpath("com.fasterxml.jackson.core:jackson-core:2.21.8")
+            // spring-boot-gradle-plugin -> commons-compress 1.27.1 pulls commons-lang3 3.16.0
+            classpath("org.apache.commons:commons-lang3:3.18.0")
+        }
+    }
+}
+
 plugins {
     base
     alias(libs.plugins.dotenv)
