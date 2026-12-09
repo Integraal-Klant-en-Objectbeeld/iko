@@ -23,10 +23,10 @@ buildscript {
     dependencies {
         constraints {
             // com.avast.gradle.docker-compose 0.17.21 pulls jackson-databind 2.21.0
-            classpath("com.fasterxml.jackson.core:jackson-databind:2.21.8")
-            classpath("com.fasterxml.jackson.core:jackson-core:2.21.8")
+            classpath("com.fasterxml.jackson.core:jackson-databind:2.23.0")
+            classpath("com.fasterxml.jackson.core:jackson-core:2.23.0")
             // spring-boot-gradle-plugin -> commons-compress 1.27.1 pulls commons-lang3 3.16.0
-            classpath("org.apache.commons:commons-lang3:3.18.0")
+            classpath("org.apache.commons:commons-lang3:3.22.0")
         }
     }
 }
