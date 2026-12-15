@@ -143,8 +143,8 @@ All admin endpoints require OAuth2/OIDC login with at least one configured admin
 |---|---|---|
 | `GET` | `/admin/connectors/{id}/instances/{instanceId}/config` | Configuration form |
 | `POST` | `/admin/connectors/{id}/instances/{instanceId}/config` | Add config entry |
-| `DELETE` | `/admin/connectors/{id}/instances/{instanceId}/config/{configKey}` | Delete config entry |
-| `GET` | `/admin/connectors/{id}/instances/{instanceId}/config/{configKey}` | View config value |
+| `DELETE` | `/admin/connectors/{id}/instances/{instanceId}/config?key={configKey}` | Delete config entry |
+| `GET` | `/admin/connectors/{id}/instances/{instanceId}/config/value?key={configKey}` | View config value |
 
 ### Connector Endpoint Management
 
