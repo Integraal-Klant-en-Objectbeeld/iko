@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN chmod +x /app/gradlew
 RUN ./gradlew :build -x integrationTest -x spotlessCheck
 
 # also set platform for final image
-FROM eclipse-temurin:21-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 

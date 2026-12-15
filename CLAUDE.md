@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 IKO (Integraal Klant & Objectbeeld) is a Kotlin/Spring Boot application that aggregates data from external systems via Apache Camel connectors. It provides an admin UI (Thymeleaf + HTMX + IBM Carbon Design System) and REST APIs secured with OAuth2/JWT (Keycloak).
 
-**Stack:** Kotlin 2.2, Spring Boot 4.1.x (Spring Framework 7, Spring Security 7, Hibernate 7, Tomcat 11), JDK 21, Apache Camel 4.22.x LTS, PostgreSQL, Redis, Flyway.
+**Stack:** Kotlin 2.2, Spring Boot 4.1.x (Spring Framework 7, Spring Security 7, Hibernate 7, Tomcat 11), JDK 25, Apache Camel 4.22.x LTS, PostgreSQL, Redis, Flyway.
 
 ## Build & Test Commands
 
