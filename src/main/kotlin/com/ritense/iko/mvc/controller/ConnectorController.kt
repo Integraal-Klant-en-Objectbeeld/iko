@@ -750,11 +750,13 @@ class ConnectorController(
         )
     }
 
-    @DeleteMapping("/{id}/instances/{instanceId}/config/{configKey}")
+    // The key is a query parameter, not a path segment: config keys may contain "/" (e.g. a URL), which cannot
+    // travel in a path segment (StrictHttpFirewall rejects "//" and encoded "/", and "/" splits the segment).
+    @DeleteMapping("/{id}/instances/{instanceId}/config")
     fun deleteConfig(
         @PathVariable id: UUID,
         @PathVariable instanceId: UUID,
-        @PathVariable configKey: String,
+        @RequestParam("key") configKey: String,
     ): ModelAndView {
         connectorRepository.findById(id).orElseThrow { NoSuchElementException("Connector not found") }.ensureDraft()
 
@@ -779,11 +781,11 @@ class ConnectorController(
         )
     }
 
-    @GetMapping("/{id}/instances/{instanceId}/config/{configKey}")
+    @GetMapping("/{id}/instances/{instanceId}/config/value")
     fun getConfigValue(
         @PathVariable id: UUID,
         @PathVariable instanceId: UUID,
-        @PathVariable configKey: String,
+        @RequestParam("key") configKey: String,
     ): ModelAndView {
         val instance =
             connectorInstanceRepository

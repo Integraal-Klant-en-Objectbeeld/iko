@@ -181,7 +181,7 @@
                                     ></cds-table-cell>
                                     <cds-table-cell
                                         class="pointer"
-                                        th:hx-get="@{|/admin/connectors/${connector.id}/instances/${connectorInstance.id}/config/${config.key}|}"
+                                        th:hx-get="@{/admin/connectors/{connectorId}/instances/{instanceId}/config/value(connectorId=${connector.id},instanceId=${connectorInstance.id},key=${config.key})}"
                                     >
                                         <svg
                                             focusable="false"
@@ -256,7 +256,7 @@
                                             <cds-overflow-menu-body flipped="">
                                                 <cds-overflow-menu-item
                                                     hx-confirm="Are you sure you want to delete this config?"
-                                                    th:hx-delete="@{|/admin/connectors/${connector.id}/instances/${connectorInstance.id}/config/${config.key}|}"
+                                                    th:hx-delete="@{/admin/connectors/{connectorId}/instances/{instanceId}/config(connectorId=${connector.id},instanceId=${connectorInstance.id},key=${config.key})}"
                                                     hx-swap="outerHTML"
                                                     hx-target="#config-table"
                                                     danger="true"
